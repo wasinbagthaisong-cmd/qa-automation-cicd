@@ -1,0 +1,4 @@
+node_modules/
+robot-tests/results/
+cypress-tests/cypress/screenshots/
+cypress-tests/cypress/videos/

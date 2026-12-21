@@ -1,0 +1,44 @@
+name: QA Automated Regression Suite
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  cypress-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Cypress tests
+        uses: cypress-io/github-action@v6
+        with:
+          working-directory: cypress-tests
+          browser: chrome
+          headless: true
+
+  robot-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Robot dependencies
+        run: pip install -r robot-tests/requirements.txt
+
+      - name: Run Robot Framework tests
+        run: robot --outputdir robot-tests/results robot-tests/login_test.robot
+
+      - name: Upload Robot HTML Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robot-framework-report
+          path: robot-tests/results/
